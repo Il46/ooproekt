@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "dgSpecHash": "fhwtxZfvhg0=",
+  "success": true,
+  "projectFilePath": "C:\\Users\\Admin\\Documents\\ChetaDelayu\\C#\\ooproekt\\Nciskve.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\Admin\\.nuget\\packages\\system.security.cryptography.pkcs\\8.0.2\\system.security.cryptography.pkcs.8.0.2.nupkg.sha512"
+  ],
+  "logs": []
+}

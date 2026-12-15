@@ -1,0 +1,20 @@
+@{
+    ViewData["Title"] = "Чаты проектов";
+    var projects = (IEnumerable<dynamic>)ViewBag.Projects;
+}
+
+<div class="page-heading">
+    <div><p class="eyebrow">Коммуникация</p><h1>Чаты заказчика и исполнителя</h1></div>
+</div>
+<section class="panel">
+    <div class="table-heading"><h2>Проекты</h2><span class="count-badge">@projects.Count()</span></div>
+    <div class="chat-project-list">
+        @foreach (var project in projects)
+        {
+            <a asp-action="Project" asp-route-id="@project.Id" class="chat-project-row">
+                <div><strong>@project.Name</strong><span>@project.Number · @project.Customer ↔ @project.Executor</span></div>
+                <span class="count-badge">@project.MessageCount сообщений</span>
+            </a>
+        }
+    </div>
+</section>

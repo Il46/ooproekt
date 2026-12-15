@@ -1,0 +1,27 @@
+@{
+    ViewData["Title"] = "Вход по ЭЦП";
+}
+
+<div class="page-heading">
+    <div><p class="eyebrow">Авторизация</p><h1>Вход с помощью ЭЦП</h1></div>
+    <a class="btn-secondary" asp-controller="Projects" asp-action="Index">← К реестру</a>
+</div>
+<section class="panel eds-panel">
+    <h2>Вход с ЭЦП через NCALayer</h2>
+    <div class="notice warning">
+        Для входа установите и запустите NCALayer, подключите носитель с действующим сертификатом ЭЦП
+        и подтвердите подпись в открывшемся диалоге.
+    </div>
+    <div id="ecp-login-panel" class="ecp-login-panel">
+        <button id="ecp-login" class="btn-primary" type="button">Войти с ЭЦП</button>
+        <p id="ecp-login-status" class="prototype-note" aria-live="polite">NCALayer должен быть запущен на этом компьютере.</p>
+        <form id="ecp-login-form" asp-action="CompleteEcpLogin" method="post">
+            @Html.AntiForgeryToken()
+        </form>
+    </div>
+</section>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/ncalayer-js-client@1.5.0/dist/ncalayer-js-client.min.js"></script>
+    <script src="~/js/ecp-login.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,38 @@
+@model ProjectChat
+@using Nciskve.Models
+@{
+    var project = (ExpertProject)ViewBag.Project;
+    var currentName = (string)ViewBag.CurrentName;
+    var currentRole = (AccountRole)ViewBag.CurrentRole;
+    ViewData["Title"] = $"Чат · {project.Number}";
+}
+
+<div class="page-heading">
+    <div><p class="eyebrow">@project.Number</p><h1>@project.Name</h1><p class="muted">@project.Customer ↔ @project.Executor</p></div>
+    <a class="btn-secondary" asp-controller="Projects" asp-action="Details" asp-route-id="@project.Id">← К проекту</a>
+</div>
+
+@if (TempData["ChatError"] is string error)
+{
+    <div class="notice warning">@error</div>
+}
+
+<section class="panel chat-panel">
+    <div class="panel-heading">
+        <h2>Чат проекта</h2>
+        <span class="status status-submitted">@currentName · @(currentRole == AccountRole.Customer ? "Заказчик" : "Исполнитель")</span>
+    </div>
+    <partial name="_ChatMessages" model="@(new ChatThreadViewModel { Messages = Model.Messages, ProjectId = project.Id })" />
+    <form asp-action="SendProject" method="post" enctype="multipart/form-data" class="chat-compose">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="projectId" value="@project.Id" />
+        <label>Сообщение<textarea name="text" maxlength="4000" placeholder="Напишите сообщение..."></textarea></label>
+        <label>Вложения
+            <input type="file" name="files" multiple accept=".jpg,.jpeg,.png,.gif,.mp4,.webm,.pdf,.doc,.docx,.xls,.xlsx,.txt,.zip" />
+        </label>
+        <div class="chat-compose-footer">
+            <span>До 5 файлов, каждый до 20 МБ: фото, видео, GIF и документы.</span>
+            <button class="btn-primary" type="submit">Отправить</button>
+        </div>
+    </form>
+</section>

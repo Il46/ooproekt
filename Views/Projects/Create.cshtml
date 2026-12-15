@@ -1,0 +1,66 @@
+@model ProjectCreateModel
+@using Nciskve.Models
+@{
+    ViewData["Title"] = "Регистрация проекта";
+    var organizations = ViewBag.Organizations as List<ExpertOrganization> ?? new();
+    var customers = ViewBag.Customers as IReadOnlyList<BusinessParty> ?? Array.Empty<BusinessParty>();
+    var executors = ViewBag.Executors as IReadOnlyList<BusinessParty> ?? Array.Empty<BusinessParty>();
+}
+
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">Новое экспертное дело</p>
+        <h1>Регистрация проекта</h1>
+    </div>
+    <a class="btn-secondary" asp-action="Index">← К реестру</a>
+</div>
+
+<form asp-action="Create" method="post" class="form-card">
+    @Html.AntiForgeryToken()
+    <div asp-validation-summary="ModelOnly" class="validation"></div>
+    <div class="form-section">
+        <h2>Основные сведения</h2>
+        <div class="form-grid">
+            <label class="wide">Наименование проекта
+                <input asp-for="Name" placeholder="Например: Строительство административного здания" />
+            </label>
+            <label>Заказчик
+                <select asp-for="CustomerId" required>
+                    <option value="">Выберите заказчика</option>
+                    @foreach (var party in customers) { <option value="@party.Id">@party.Name</option> }
+                </select>
+            </label>
+            <label>Исполнитель
+                <select asp-for="ExecutorId" required>
+                    <option value="">Выберите исполнителя</option>
+                    @foreach (var party in executors) { <option value="@party.Id">@party.Name</option> }
+                </select>
+            </label>
+            <label class="wide">Местоположение объекта
+                <input asp-for="Location" placeholder="Регион, населённый пункт, адрес" />
+            </label>
+            <label>Стадия проектирования
+                <select asp-for="Stage">
+                    <option>Проект</option>
+                    <option>Рабочая документация</option>
+                    <option>Эксплуатационная документация</option>
+                </select>
+            </label>
+            <label>Экспертная организация
+                <select asp-for="OrganizationId">
+                    @foreach (var organization in organizations)
+                    {
+                        <option value="@organization.Id">@organization.Name</option>
+                    }
+                </select>
+            </label>
+            <label>Целевой срок
+                <input asp-for="DueDate" type="date" />
+            </label>
+        </div>
+    </div>
+    <div class="form-actions">
+        <button type="submit" class="btn-primary">Зарегистрировать проект</button>
+        <a class="btn-secondary" asp-action="Index">Отмена</a>
+    </div>
+</form>

@@ -1,0 +1,182 @@
+@model ExpertProject
+@using Nciskve.Models
+@using Nciskve.Services
+@{
+    ViewData["Title"] = Model.Name;
+}
+
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">@Model.Number</p>
+        <h1>@Model.Name</h1>
+        <p class="muted">@Model.Location</p>
+    </div>
+    <a class="btn-secondary" asp-action="Index">← К реестру</a>
+</div>
+
+@if (TempData["Notice"] is string notice)
+{
+    <div class="notice">@notice</div>
+}
+
+<div class="detail-grid">
+    <main class="detail-main">
+        <section class="panel">
+            <div class="panel-heading">
+                <h2>Чат заказчика и исполнителя</h2>
+            </div>
+            <div class="chat-launch">
+                <p>Обсуждайте проект, отправляйте фото, видео, GIF и файлы без перехода в сторонние сервисы.</p>
+                <a class="btn-primary small" asp-controller="Chats" asp-action="Project" asp-route-id="@Model.Id">Открыть чат проекта</a>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="panel-heading">
+                <h2>Сведения о проекте</h2>
+                <span class="status status-@Model.Status.ToString().ToLower()">@WorkspaceService.StatusName(Model.Status)</span>
+            </div>
+            <div class="facts">
+                <div><span>Заказчик</span><strong>@Model.Customer</strong></div>
+                <div><span>Исполнитель</span><strong>@Model.Executor</strong></div>
+                <div><span>Экспертная организация</span><strong>@Model.OrganizationName</strong></div>
+                <div><span>Проектировщик</span><strong>@Model.Designer</strong></div>
+                <div><span>Стадия</span><strong>@Model.Stage</strong></div>
+                <div><span>Дата регистрации</span><strong>@Model.CreatedAt.ToString("dd.MM.yyyy")</strong></div>
+                <div><span>Срок рассмотрения</span><strong>@Model.DueDate.ToString("dd.MM.yyyy")</strong></div>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="panel-heading">
+                <h2>Процесс работы</h2>
+                <span class="status status-submitted">@WorkspaceService.WorkflowName(Model.Workflow)</span>
+            </div>
+            <div class="workflow-steps">
+                @foreach (var step in Enum.GetValues<WorkflowStage>())
+                {
+                    var stepClass = step == Model.Workflow ? "current" : step < Model.Workflow ? "done" : "";
+                    <div class="workflow-step @stepClass"><span>@((int)step + 1)</span><strong>@WorkspaceService.WorkflowName(step)</strong></div>
+                }
+            </div>
+            <div class="workflow-controls">
+                @if (Model.Workflow != WorkflowStage.Completed)
+                {
+                    <form asp-action="AdvanceWorkflow" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="projectId" value="@Model.Id" />
+                        <button class="btn-primary small" type="submit">Демо: перейти к следующему этапу</button>
+                    </form>
+                }
+                <a class="btn-secondary small" asp-controller="Account" asp-action="Login">Вход с ЭЦП</a>
+                <span class="prototype-note">Подписание и переход пока демонстрационные — без реальной ЭЦП.</span>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="panel-heading">
+                <h2>Документы</h2>
+                <span class="count-badge">@Model.Documents.Count</span>
+            </div>
+            <div class="generated-docs">
+                <a class="btn-secondary small" asp-action="GenerateDocument" asp-route-id="@Model.Id" asp-route-type="contract">Сформировать проект договора</a>
+                <a class="btn-secondary small" asp-action="GenerateDocument" asp-route-id="@Model.Id" asp-route-type="act">Сформировать проект акта (АВР)</a>
+            </div>
+            @if (Model.Documents.Count > 0)
+            {
+                <div class="document-list">
+                    @foreach (var document in Model.Documents.OrderByDescending(item => item.UploadedAt))
+                    {
+                        <div class="document-row">
+                            <span class="document-icon">PDF</span>
+                            <div><strong>@document.OriginalName</strong><small>@document.Category · @((document.Size / 1024.0).ToString("N0")) КБ · @document.UploadedAt.ToString("dd.MM.yyyy HH:mm")</small></div>
+                            <a class="row-action" asp-action="Download" asp-route-projectId="@Model.Id" asp-route-documentId="@document.Id" aria-label="Скачать">↓</a>
+                        </div>
+                    }
+                </div>
+            }
+            <form asp-action="Upload" method="post" enctype="multipart/form-data" class="upload-form">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="projectId" value="@Model.Id" />
+                <label>Категория
+                    <select name="category">
+                        <option>Заявка</option><option>Договор</option><option>Материалы</option><option>Акт выполненных работ</option><option>Иное</option>
+                    </select>
+                </label>
+                <label>Файл (PDF, DOCX, XLSX, JPG, PNG, ZIP; до 20 МБ)
+                    <input type="file" name="file" accept=".pdf,.docx,.xlsx,.jpg,.jpeg,.png,.zip" required />
+                </label>
+                <button class="btn-primary small" type="submit">Загрузить документ</button>
+                <p class="prototype-note">Для прототипа файлы хранятся локально. Антивирусная проверка и контроль доступа ещё не подключены.</p>
+            </form>
+        </section>
+
+        <section class="panel">
+            <div class="panel-heading">
+                <h2>Замечания</h2>
+                <span class="count-badge">@Model.Remarks.Count</span>
+            </div>
+            @if (Model.Remarks.Count == 0)
+            {
+                <p class="empty-state">Замечания пока не сформированы.</p>
+            }
+            @foreach (var remark in Model.Remarks)
+            {
+                <article class="remark">
+                    <div class="remark-head">
+                        <strong>№@remark.Id · Раздел @remark.Section</strong>
+                        <span class="status status-underreview">@remark.Status</span>
+                    </div>
+                    <p>@remark.Text</p>
+                    <div class="remark-meta">
+                        <span>Документ: @remark.Document</span>
+                        <span>Основание: @remark.LegalBasis</span>
+                    </div>
+                </article>
+            }
+            <details class="remark-form">
+                <summary>+ Добавить замечание</summary>
+                <form asp-action="AddRemark" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="projectId" value="@Model.Id" />
+                    <div class="form-grid compact">
+                        <label>Раздел<input name="remark.Section" required /></label>
+                        <label>Документ<input name="remark.Document" required /></label>
+                        <label class="wide">Суть замечания<textarea name="remark.Text" required></textarea></label>
+                        <label class="wide">Нормативное основание<input name="remark.LegalBasis" /></label>
+                    </div>
+                    <button type="submit" class="btn-primary small">Сохранить замечание</button>
+                </form>
+            </details>
+        </section>
+    </main>
+
+    <aside class="detail-side">
+        <section class="panel">
+            <h2>Управление статусом</h2>
+            <form asp-action="ChangeStatus" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="projectId" value="@Model.Id" />
+                <select name="status">
+                    @foreach (var status in Enum.GetValues<ProjectStatus>())
+                    {
+                        <option value="@status" selected="@(status == Model.Status)">@WorkspaceService.StatusName(status)</option>
+                    }
+                </select>
+                <button type="submit" class="btn-primary full">Обновить статус</button>
+            </form>
+        </section>
+        <section class="panel">
+            <h2>Журнал действий</h2>
+            <div class="timeline">
+                @foreach (var activity in Model.Activities.OrderByDescending(item => item.At))
+                {
+                    <div class="timeline-item">
+                        <span class="timeline-dot"></span>
+                        <div><strong>@activity.Text</strong><p>@activity.Actor · @activity.At.ToString("dd.MM.yyyy HH:mm")</p></div>
+                    </div>
+                }
+            </div>
+        </section>
+    </aside>
+</div>

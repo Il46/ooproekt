@@ -1,0 +1,86 @@
+﻿@using Microsoft.AspNetCore.Http
+@{
+    var ecpName = Context.Session.GetString("EcpName");
+    var ecpType = Context.Session.GetString("EcpType");
+    var ecpIdentifier = Context.Session.GetString("EcpIdentifier");
+    var ecpSubject = Context.Session.GetString("EcpCertificateSubject");
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+    var projectsActive = controller == "Projects";
+    var customersActive = controller == "Parties" && action == "Customers";
+    var executorsActive = controller == "Parties" && action == "Executors";
+    var accountActive = controller == "Account";
+    var chatActive = controller == "Chats";
+    var supportActive = controller == "Support";
+}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - НЦИС-КВЭ</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/Nciskve.styles.css" asp-append-version="true" />
+</head>
+<body>
+    <aside class="sidebar">
+        <a class="brand" asp-controller="Projects" asp-action="Index" aria-label="НЦИС-КВЭ — на главную">
+            <span class="brand-mark">КВ</span>
+            <span><strong>НЦИС-КВЭ</strong><small>Палата экспертных организаций</small></span>
+        </a>
+        <nav class="side-nav" aria-label="Основная навигация">
+            <a class="@(projectsActive ? "active" : "")" asp-controller="Projects" asp-action="Index" aria-current="@(projectsActive ? "page" : null)" title="Экспертные дела">
+                <span aria-hidden="true">▦</span> <span class="nav-label">Экспертные дела</span>
+            </a>
+            <a class="@(customersActive ? "active" : "")" asp-controller="Parties" asp-action="Customers" aria-current="@(customersActive ? "page" : null)" title="Заказчики">
+                <span aria-hidden="true">▣</span> <span class="nav-label">Заказчики</span>
+            </a>
+            <a class="@(executorsActive ? "active" : "")" asp-controller="Parties" asp-action="Executors" aria-current="@(executorsActive ? "page" : null)" title="Исполнители">
+                <span aria-hidden="true">◈</span> <span class="nav-label">Исполнители</span>
+            </a>
+            <a class="@(accountActive ? "active" : "")" asp-controller="Account" asp-action="Login" aria-current="@(accountActive ? "page" : null)" title="Вход по ЭЦП">
+                <span aria-hidden="true">⌑</span> <span class="nav-label">Вход по ЭЦП</span>
+            </a>
+            <a class="@(chatActive ? "active" : "")" asp-controller="Chats" asp-action="Index" aria-current="@(chatActive ? "page" : null)" title="Чаты по проектам">
+                <span aria-hidden="true">◌</span> <span class="nav-label">Чаты проектов</span>
+            </a>
+            <a class="@(supportActive ? "active" : "")" asp-controller="Support" asp-action="Index" aria-current="@(supportActive ? "page" : null)" title="Техническая поддержка">
+                <span aria-hidden="true">?</span> <span class="nav-label">Техподдержка</span>
+            </a>
+        </nav>
+        <div class="side-profile">
+            <div class="avatar">@(string.IsNullOrEmpty(ecpName) ? "ЭЦП" : "ЭЦП")</div>
+            <div>
+                @if (string.IsNullOrEmpty(ecpName))
+                {
+                    <strong>Гостевой режим</strong><small>Вход по ЭЦП не выполнен</small>
+                }
+                else
+                {
+                    <strong>@ecpName</strong>
+                    <small>@ecpType · @ecpIdentifier</small>
+                    <small>@ecpSubject</small>
+                    <form asp-controller="Account" asp-action="Logout" method="post">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="logout-link">Выйти</button>
+                    </form>
+                }
+            </div>
+        </div>
+    </aside>
+    <div class="app-shell">
+        <header class="topbar">
+            <span>Система комплексной вневедомственной экспертизы</span>
+            <div class="top-actions"><span class="prototype-chip">ЭЦП · локальный режим</span><a class="top-login" asp-controller="Account" asp-action="Login">@(string.IsNullOrEmpty(ecpName) ? "Войти" : "Сменить сертификат")</a></div>
+        </header>
+        <main class="content">
+            @RenderBody()
+        </main>
+    </div>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

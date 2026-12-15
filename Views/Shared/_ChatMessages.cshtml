@@ -1,0 +1,90 @@
+@model ChatThreadViewModel
+@using Nciskve.Models
+
+@if (Model.Messages.Count == 0)
+{
+    <p class="empty-state">Сообщений пока нет. Начните обсуждение.</p>
+}
+else
+{
+    <div class="chat-messages">
+        @foreach (var message in Model.Messages.OrderBy(item => item.SentAt))
+        {
+            var roleName = message.SenderRole switch
+            {
+                AccountRole.Customer => "Заказчик",
+                AccountRole.Executor => "Исполнитель",
+                AccountRole.Support => "Техподдержка",
+                _ => "Пользователь"
+            };
+            <article class="chat-message">
+                <div class="chat-message-head">
+                    <div><strong>@message.SenderName</strong><span>@roleName</span></div>
+                    <time>@message.SentAt.ToString("dd.MM.yyyy HH:mm")</time>
+                </div>
+                @if (!string.IsNullOrWhiteSpace(message.Text))
+                {
+                    <p>@message.Text</p>
+                }
+                @if (message.Attachments.Count > 0)
+                {
+                    <div class="chat-attachments">
+                        @foreach (var attachment in message.Attachments)
+                        {
+                            var isImage = attachment.ContentType.StartsWith("image/", StringComparison.OrdinalIgnoreCase);
+                            var isVideo = attachment.ContentType.StartsWith("video/", StringComparison.OrdinalIgnoreCase);
+                            <div class="chat-attachment">
+                                @if (isImage)
+                                {
+                                    if (Model.ProjectId.HasValue)
+                                    {
+                                        <img src="@Url.Action("Download", "Chats", new { projectId = Model.ProjectId, messageId = message.Id, attachmentId = attachment.Id })"
+                                             alt="@attachment.OriginalName" loading="lazy" />
+                                    }
+                                    else
+                                    {
+                                        <img src="@Url.Action("Download", "Support", new { ticketId = Model.TicketId, messageId = message.Id, attachmentId = attachment.Id })"
+                                             alt="@attachment.OriginalName" loading="lazy" />
+                                    }
+                                }
+                                else if (isVideo)
+                                {
+                                    if (Model.ProjectId.HasValue)
+                                    {
+                                        <video controls preload="metadata"
+                                               src="@Url.Action("Download", "Chats", new { projectId = Model.ProjectId, messageId = message.Id, attachmentId = attachment.Id })"></video>
+                                    }
+                                    else
+                                    {
+                                        <video controls preload="metadata"
+                                               src="@Url.Action("Download", "Support", new { ticketId = Model.TicketId, messageId = message.Id, attachmentId = attachment.Id })"></video>
+                                    }
+                                }
+                                else
+                                {
+                                    <span class="file-icon">ФАЙЛ</span>
+                                }
+                                @if (Model.ProjectId.HasValue)
+                                {
+                                    <a asp-controller="Chats" asp-action="Download"
+                                       asp-route-projectId="@Model.ProjectId" asp-route-messageId="@message.Id"
+                                       asp-route-attachmentId="@attachment.Id">
+                                        @attachment.OriginalName <small>@((attachment.Size / 1024.0).ToString("N0")) КБ ↓</small>
+                                    </a>
+                                }
+                                else
+                                {
+                                    <a asp-controller="Support" asp-action="Download"
+                                       asp-route-ticketId="@Model.TicketId" asp-route-messageId="@message.Id"
+                                       asp-route-attachmentId="@attachment.Id">
+                                        @attachment.OriginalName <small>@((attachment.Size / 1024.0).ToString("N0")) КБ ↓</small>
+                                    </a>
+                                }
+                            </div>
+                        }
+                    </div>
+                }
+            </article>
+        }
+    </div>
+}

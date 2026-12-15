@@ -1,0 +1,38 @@
+@model PartiesViewModel
+@using Nciskve.Models
+@{
+    var isCustomer = Model.Type == PartyType.Customer;
+    ViewData["Title"] = isCustomer ? "Заказчики" : "Исполнители";
+}
+
+<div class="page-heading">
+    <div><p class="eyebrow">Справочники</p><h1>@(isCustomer ? "Заказчики" : "Исполнители")</h1></div>
+    <a class="btn-secondary" asp-controller="Projects" asp-action="Index">← К реестру</a>
+</div>
+@if (TempData["Notice"] is string notice) { <div class="notice">@notice</div> }
+<section class="panel">
+    <div class="panel-heading"><h2>Список контрагентов</h2><span class="count-badge">@Model.Parties.Count</span></div>
+    <div class="table-responsive">
+        <table>
+            <thead><tr><th>Наименование</th><th>Контактное лицо</th><th>Email</th><th>Телефон</th></tr></thead>
+            <tbody>
+                @foreach (var party in Model.Parties)
+                {
+                    <tr><td class="project-name">@party.Name</td><td>@party.ContactName</td><td>@party.Email</td><td>@party.Phone</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+<form asp-action="Create" method="post" class="form-card party-form">
+    @Html.AntiForgeryToken()
+    <h2>Добавить @(isCustomer ? "заказчика" : "исполнителя")</h2>
+    <input type="hidden" name="Type" value="@Model.Type" />
+    <div class="form-grid">
+        <label>Наименование<input name="Name" required maxlength="200" /></label>
+        <label>Контактное лицо<input name="ContactName" maxlength="120" /></label>
+        <label>Email<input name="Email" type="email" maxlength="200" /></label>
+        <label>Телефон<input name="Phone" type="tel" maxlength="40" /></label>
+    </div>
+    <button class="btn-primary small" type="submit">Добавить в справочник</button>
+</form>

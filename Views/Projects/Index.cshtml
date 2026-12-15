@@ -1,0 +1,113 @@
+@model IReadOnlyList<ExpertProject>
+@using Nciskve.Models
+@using Nciskve.Services
+@{
+    ViewData["Title"] = "Реестр проектов";
+    var status = ViewBag.Status as ProjectStatus?;
+    var search = ViewBag.Search as string;
+    var projects = Model;
+    var allProjects = ViewBag.AllProjects as IReadOnlyList<ExpertProject> ?? Model;
+    var allCount = allProjects.Count;
+    var inReview = allProjects.Count(item => item.Status == ProjectStatus.UnderReview);
+    var approved = allProjects.Count(item => item.Status == ProjectStatus.Approved);
+}
+
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">Рабочая область</p>
+        <h1>Экспертные дела</h1>
+        <p class="muted">Управление проектами и комплексной вневедомственной экспертизой</p>
+    </div>
+    <a class="btn-primary" asp-action="Create">+ Зарегистрировать проект</a>
+</div>
+
+<div class="metrics-grid">
+    <section class="metric-card">
+        <span class="metric-icon blue">01</span>
+        <div><strong>@allCount</strong><p>Всего дел</p></div>
+    </section>
+    <section class="metric-card">
+        <span class="metric-icon amber">02</span>
+        <div><strong>@inReview</strong><p>На рассмотрении</p></div>
+    </section>
+    <section class="metric-card">
+        <span class="metric-icon green">03</span>
+        <div><strong>@approved</strong><p>Заключения готовы</p></div>
+    </section>
+</div>
+
+<form class="search-form" asp-action="Index" method="get">
+    @if (status.HasValue)
+    {
+        <input type="hidden" name="status" value="@status.Value" />
+    }
+    <label for="project-search">Поиск заявок</label>
+    <div class="search-controls">
+        <input id="project-search" name="search" value="@search" placeholder="Номер, название, заказчик, исполнитель, объект..." />
+        <button class="btn-primary" type="submit">Найти</button>
+        @if (!string.IsNullOrWhiteSpace(search))
+        {
+            <a class="btn-secondary" asp-action="Index" asp-route-status="@status">Сбросить</a>
+        }
+    </div>
+</form>
+
+<div class="filters">
+    <a class="filter @(status == null ? "active" : "")" asp-action="Index" asp-route-search="@search">Все дела</a>
+    @foreach (var item in Enum.GetValues<ProjectStatus>())
+    {
+        <a class="filter @(status == item ? "active" : "")" asp-action="Index" asp-route-status="@item" asp-route-search="@search">
+            @WorkspaceService.StatusName(item)
+        </a>
+    }
+</div>
+
+<section class="table-card">
+    <div class="table-heading">
+        <h2>Реестр проектов</h2>
+        <span class="count-badge">@projects.Count записей</span>
+    </div>
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>Проект</th>
+                    <th>Экспертная организация</th>
+                    <th>Этап сделки</th>
+                    <th>Статус</th>
+                    <th>Срок</th>
+                    <th>Прогресс</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (projects.Count == 0)
+                {
+                    <tr>
+                        <td colspan="7" class="empty-state">По выбранным условиям заявки не найдены.</td>
+                    </tr>
+                }
+                @foreach (var project in projects)
+                {
+                    <tr>
+                        <td>
+                            <a class="project-name" asp-action="Details" asp-route-id="@project.Id">@project.Name</a>
+                            <span class="project-number">@project.Number</span>
+                        </td>
+                        <td>@project.OrganizationName</td>
+                        <td>@WorkspaceService.WorkflowName(project.Workflow)</td>
+                        <td><span class="status status-@project.Status.ToString().ToLower()">@WorkspaceService.StatusName(project.Status)</span></td>
+                        <td>@project.DueDate.ToString("dd.MM.yyyy")</td>
+                        <td>
+                            <div class="progress-row">
+                                <div class="progress-track"><span style="width:@project.Progress%"></span></div>
+                                <b>@project.Progress%</b>
+                            </div>
+                        </td>
+                        <td><a class="row-action" asp-action="Details" asp-route-id="@project.Id" aria-label="Открыть">→</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
