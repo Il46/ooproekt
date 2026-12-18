@@ -8,7 +8,9 @@ builder.Services.AddSession(options =>
     options.Cookie.Name = "Nciskve.Demo.Session";
     options.Cookie.HttpOnly = true;
     options.Cookie.IsEssential = true;
-    options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+    options.Cookie.SecurePolicy = builder.Environment.IsDevelopment()
+        ? CookieSecurePolicy.SameAsRequest
+        : CookieSecurePolicy.Always;
     options.Cookie.SameSite = SameSiteMode.Strict;
     options.IdleTimeout = TimeSpan.FromHours(8);
 });
@@ -16,6 +18,8 @@ builder.Services.AddSingleton<Nciskve.Services.WorkspaceService>();
 builder.Services.AddSingleton<Nciskve.Services.ChatAttachmentService>();
 builder.Services.Configure<Nciskve.Models.EcpOptions>(
     builder.Configuration.GetSection("Ecp"));
+builder.Services.Configure<Nciskve.Models.DemoOptions>(
+    builder.Configuration.GetSection("Demo"));
 builder.Services.AddSingleton<Nciskve.Services.EcpAuthenticationService>();
 
 var app = builder.Build();

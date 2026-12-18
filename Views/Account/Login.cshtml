@@ -1,6 +1,7 @@
 @{
     ViewData["Title"] = "Вход по ЭЦП";
 }
+@model IReadOnlyList<Nciskve.Models.DemoAccount>
 
 <div class="page-heading">
     <div><p class="eyebrow">Авторизация</p><h1>Вход с помощью ЭЦП</h1></div>
@@ -21,7 +22,31 @@
     </div>
 </section>
 
+@if (Model.Count > 0)
+{
+    <section class="panel eds-panel demo-login-panel">
+        <h2>Тестовые аккаунты без ЭЦП</h2>
+        <div class="notice">
+            Для демонстрации можно войти под одной из ролей без NCALayer и сертификата.
+        </div>
+        <div class="demo-account-list">
+            @foreach (var account in Model)
+            {
+                <form asp-action="DemoLogin" method="post" class="demo-account-card">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="role" value="@account.Role" />
+                    <div>
+                        <strong>@account.Name</strong>
+                        <span>@account.Identifier</span>
+                    </div>
+                    <button class="btn-secondary" type="submit">Войти</button>
+                </form>
+            }
+        </div>
+    </section>
+}
+
 @section Scripts {
-    <script src="https://cdn.jsdelivr.net/npm/ncalayer-js-client@1.5.0/dist/ncalayer-js-client.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/ncalayer-js-client@1.5.0/ncalayer-client.js"></script>
     <script src="~/js/ecp-login.js" asp-append-version="true"></script>
 }

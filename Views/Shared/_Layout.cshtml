@@ -4,6 +4,7 @@
     var ecpType = Context.Session.GetString("EcpType");
     var ecpIdentifier = Context.Session.GetString("EcpIdentifier");
     var ecpSubject = Context.Session.GetString("EcpCertificateSubject");
+    var authenticationMethod = Context.Session.GetString("AuthenticationMethod");
     var controller = ViewContext.RouteData.Values["controller"]?.ToString();
     var action = ViewContext.RouteData.Values["action"]?.ToString();
     var projectsActive = controller == "Projects";
@@ -72,7 +73,7 @@
     <div class="app-shell">
         <header class="topbar">
             <span>Система комплексной вневедомственной экспертизы</span>
-            <div class="top-actions"><span class="prototype-chip">ЭЦП · локальный режим</span><a class="top-login" asp-controller="Account" asp-action="Login">@(string.IsNullOrEmpty(ecpName) ? "Войти" : "Сменить сертификат")</a></div>
+            <div class="top-actions"><span class="prototype-chip">@(authenticationMethod == "Demo" ? "Тестовый режим" : "ЭЦП · локальный режим")</span><a class="top-login" asp-controller="Account" asp-action="Login">@(string.IsNullOrEmpty(ecpName) ? "Войти" : authenticationMethod == "Demo" ? "Сменить аккаунт" : "Сменить сертификат")</a></div>
         </header>
         <main class="content">
             @RenderBody()

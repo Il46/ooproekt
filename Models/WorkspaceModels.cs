@@ -43,6 +43,19 @@ public sealed class EcpOptions
     public List<string> TrustedRootCertificates { get; init; } = new();
 }
 
+public sealed class DemoAccount
+{
+    public string Identifier { get; init; } = "";
+    public string Name { get; init; } = "";
+    public string Role { get; init; } = "";
+}
+
+public sealed class DemoOptions
+{
+    public bool Enabled { get; init; }
+    public List<DemoAccount> Accounts { get; init; } = new();
+}
+
 public sealed record EcpVerificationResult(
     string Identifier,
     string Name,
